@@ -4,62 +4,61 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import { Schema } from 'astro-seo-schema';
 import { Seo } from 'astro-seo-meta';
-import type { Lang } from '../data/i18n';
+import { SITE_URL } from '../data/business';
+import { content, type Lang } from '../data/i18n';
+import { route, type Page } from '../data/routes';
 import { baseBusiness } from '../data/structuredData';
 import type { Graph } from 'schema-dts';
-
-const SITE_URL = 'https://ponyexpressmallorca.com';
 
 interface Props {
   lang: Lang;
   title: string;
   description?: string;
-  currentPath: string;
-  /** Esquemas JSON-LD adicionales por página (WebSite, ContactPage, Service, ImageGallery, etc.) */
+  /** Página actual: define la URL canónica, los idiomas alternativos y el enlace activo del menú */
+  page?: Page;
+  noindex?: boolean;
+  /** Esquemas JSON-LD propios de cada página */
   extraJsonLd?: Record<string, unknown>[];
 }
 
-const { lang, title, description = '', currentPath, extraJsonLd = [] } = Astro.props;
-const htmlLang = lang === 'en' ? 'en' : 'es';
-const canonicalPath = currentPath === '/' ? '' : currentPath.endsWith('/') ? currentPath.slice(0, -1) : currentPath;
-const canonicalUrl = `${SITE_URL}${canonicalPath}`;
-const ogImage = new URL('/images/bk.jpeg', SITE_URL).href;
-
-const localBusinessLd = baseBusiness(lang);
-const allJsonLd: Graph[] = [localBusinessLd as Graph, ...(extraJsonLd as Graph[])];
+const { lang, title, description = '', page, noindex = false, extraJsonLd = [] } = Astro.props;
+const canonicalUrl = page && `${SITE_URL}${route(lang, page)}`;
+const allJsonLd = [baseBusiness(lang), ...extraJsonLd] as unknown as Graph[];
 ---
-<html lang={htmlLang}>
+<!doctype html>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <Seo
       title={title}
       description={description}
-      icon="/images/logo.ico"
-      robots="index, follow"
-      facebook={{
-        image: ogImage,
-        url: canonicalUrl,
-        type: 'website',
-      }}
+      icon="/images/favicon.png"
+      robots={noindex ? 'noindex' : 'index, follow'}
+      facebook={{ image: `${SITE_URL}/images/bk.jpeg`, url: canonicalUrl ?? SITE_URL, type: 'website' }}
+      twitter={{ card: 'summary_large_image', image: `${SITE_URL}/images/bk.jpeg` }}
     />
-    <link rel="canonical" href={canonicalUrl} />
-    <meta property="og:locale" content={htmlLang === 'en' ? 'en_GB' : 'es_ES'} />
+    {page && (
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        <link rel="alternate" hreflang="es" href={`${SITE_URL}${route('es', page)}`} />
+        <link rel="alternate" hreflang="en" href={`${SITE_URL}${route('en', page)}`} />
+        <link rel="alternate" hreflang="x-default" href={`${SITE_URL}${route('es', page)}`} />
+      </>
+    )}
+    <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'es_ES'} />
     <meta property="og:site_name" content="Pony Express Mallorca" />
+    <meta name="theme-color" content="#c42f4c" />
     <meta name="generator" content={Astro.generator} />
-    <link rel="sitemap" type="application/xml" href="https://ponyexpressmallorca.com/sitemap-index.xml" />
-    {allJsonLd.map((data) => (
-      <Schema item={data} />
-    ))}
+    <link rel="sitemap" type="application/xml" href={`${SITE_URL}/sitemap-index.xml`} />
+    {allJsonLd.map((data) => <Schema item={data} />)}
   </head>
-  <body class="font-sans antialiased text-ink bg-white">
-    <Navbar lang={lang} currentPath={currentPath} />
-    <main>
+  <body class="font-sans antialiased text-mane bg-white leading-relaxed">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-white focus:p-4">{content[lang].nav.skip}</a>
+    <Navbar lang={lang} page={page} />
+    <main id="main">
       <slot />
     </main>
-    <Footer lang={lang} />
+    <Footer lang={lang} page={page} />
   </body>
 </html>

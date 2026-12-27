@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { business, fullAddress } from '../../data/business';
+import { content, type Lang } from '../../data/i18n';
+
+interface Props { lang: Lang; page: 'legal' | 'privacy'; }
+const { lang, page } = Astro.props;
+const { seo, legal } = content[lang];
+const c = content[lang][page];
+const owner = [
+  [legal.owner, business.legalName ?? business.name],
+  [legal.taxId, business.taxId],
+  [legal.address, fullAddress],
+  [legal.phone, business.phoneDisplay],
+  [legal.email, business.email],
+].filter(([, value]) => value);
+
+if (page === 'legal' && !(business.legalName && business.taxId && business.email)) {
+  console.warn('[aviso legal] Faltan legalName, taxId o email en src/data/business.ts');
+}
+---
+<BaseLayout lang={lang} title={seo[page].title} description={seo[page].description} page={page}>
+  <article class="wrap py-12 md:py-20">
+    <h1 class="text-4xl md:text-5xl">{c.title}</h1>
+    <div class="max-w-2xl text-lg">
+      {page === 'legal' && (
+        <section class="mt-10">
+          <h2 class="text-2xl">{legal.ownerTitle}</h2>
+          <dl class="mt-3 grid sm:grid-cols-[11rem_1fr] gap-x-4 sm:gap-y-1.5">
+            {owner.map(([label, value]) => (<><dt class="font-bold">{label}</dt><dd class="mb-2 sm:mb-0">{value}</dd></>))}
+          </dl>
+        </section>
+      )}
+      {c.sections.map(([title, text]) => (
+        <section class="mt-9">
+          <h2 class="text-2xl">{title}</h2>
+          <p class="mt-3">{text}</p>
+        </section>
+      ))}
+    </div>
+  </article>
+</BaseLayout>

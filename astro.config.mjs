@@ -7,6 +7,11 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   output: 'static',
   site: 'https://ponyexpressmallorca.com',
+  // URLs antiguas en español. GitHub Pages no lee netlify.toml, así que se generan como páginas de redirección.
+  redirects: {
+    '/galeria': '/gallery/',
+    '/en/galeria': '/en/gallery/',
+  },
   integrations: [
     sitemap({
       i18n: {

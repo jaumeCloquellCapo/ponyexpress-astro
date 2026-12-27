@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+import { business, whatsappUrl } from '../data/business';
+import { content, type Lang } from '../data/i18n';
+interface Props { lang: Lang; onDark?: boolean; class?: string; }
+const { lang, onDark = false, class: className } = Astro.props;
+const a = content[lang].actions;
+---
+<div class:list={['flex flex-col sm:flex-row flex-wrap gap-3', className]}>
+  <a href={whatsappUrl(a.defaultMessage)} class:list={['btn', onDark ? 'btn-white' : 'btn-pine']}><Icon name="whatsapp" />{a.whatsapp}</a>
+  <a href={`tel:${business.phoneE164}`} class="btn btn-outline"><Icon name="phone" />{a.call}</a>
+</div>

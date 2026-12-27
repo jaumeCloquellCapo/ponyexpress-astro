@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Closing from '../Closing.astro';
+import Gallery from '../Gallery.astro';
+import { content, type Lang } from '../../data/i18n';
+import { birthdayPhotos, photo, type PhotoName } from '../../data/photos';
+import { route } from '../../data/routes';
+import { getServiceJsonLd } from '../../data/structuredData';
+
+interface Props { lang: Lang; service: 'birthday' | 'communion' | 'events' | 'rides'; }
+const { lang, service } = Astro.props;
+const { seo, services, actions } = content[lang];
+const s = services[service];
+const heroes: Record<Props['service'], PhotoName> = {
+  birthday: '9-min.jpg',
+  communion: 'b9.jpeg',
+  events: '4-min.jpg',
+  rides: '14-min.jpeg',
+};
+const hero = photo(heroes[service]);
+---
+<BaseLayout lang={lang} title={seo[service].title} description={seo[service].description} page={service} extraJsonLd={[getServiceJsonLd(lang, service)]}>
+  <section class="bg-sky overflow-hidden">
+    <div class="wrap py-10 md:py-16 grid gap-8 lg:gap-14 lg:grid-cols-[1.1fr_1fr] items-center">
+      <div>
+        <h1 class="text-4xl sm:text-5xl xl:text-6xl">{s.title}</h1>
+        <p class="mt-5 text-lg md:text-xl max-w-xl">{s.lead}</p>
+        <a href={`${route(lang, 'contact')}?tipo=${service}`} class="btn btn-pine mt-7">{actions.book}</a>
+      </div>
+      <Image src={hero.image} alt={hero.alt[lang]} widths={[480, 720]} sizes="(min-width: 1024px) 34rem, 92vw" loading="eager"
+        class="sticker w-full aspect-[4/3] object-cover object-[50%_60%]" />
+    </div>
+  </section>
+
+  <section class="wrap py-16 md:py-24 grid gap-10 md:grid-cols-3 md:gap-12">
+    {s.blocks.map(([title, text]) => (
+      <div>
+        <h2 class="text-2xl">{title}</h2>
+        <p class="mt-3 text-lg">{text}</p>
+      </div>
+    ))}
+  </section>
+
+  {service === 'birthday' && (
+    <section class="wrap pb-16 md:pb-24">
+      <h2 class="text-3xl md:text-4xl mb-8">{services.birthday.photosTitle}</h2>
+      <Gallery photos={birthdayPhotos} lang={lang} />
+    </section>
+  )}
+
+  <section class="bg-pine text-white">
+    <div class="wrap py-16 md:py-20">
+      <h2 class="text-3xl md:text-4xl">{services.askTitle}</h2>
+      <dl class="mt-8 grid gap-8 md:grid-cols-2 md:gap-x-16">
+        {services.faq.map(([q, a]) => (
+          <div>
+            <dt class="text-lg font-bold">{q}</dt>
+            <dd class="mt-1.5">{a}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+  <Closing lang={lang} />
+</BaseLayout>
