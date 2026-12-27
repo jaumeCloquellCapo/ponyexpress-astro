@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { content } from '../data/i18n';
+import { route } from '../data/routes';
+const c = content.es.notFound;
+const e = content.en.notFound;
+---
+<BaseLayout lang="es" title={`${c.title} | Pony Express Mallorca`} noindex>
+  <section class="wrap py-24">
+    <h1 class="text-4xl md:text-5xl max-w-2xl">{c.title}</h1>
+    <p class="mt-5 text-lg">{c.text}</p>
+    <a href={route('es', 'home')} class="btn btn-pine mt-8">{c.back}</a>
+    <p lang="en" class="mt-10">{e.text} <a href={route('en', 'home')} class="link">{e.back}</a></p>
+  </section>
+</BaseLayout>

@@ -1,58 +1,122 @@
 @import "tailwindcss";
+@import "@fontsource-variable/grandstander";
+@import "@fontsource-variable/figtree";
 
-/* Tipografía moderna */
+/* Paleta sacada del logo (borde frambuesa, crin marrón) y de la finca (cielo, pinos) */
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Grandstander Variable", ui-rounded, system-ui, sans-serif;
+
+  --color-raspberry: #c42f4c;
+  --color-raspberry-dark: #9f2039;
+  --color-mane: #3f362b;
+  --color-sky: #d3eaf4;
+  --color-pine: #1d5a46;
+  --color-pine-dark: #14442f;
 }
 
-/* Paleta MÁS VIVA – energía, diversión, impacto sin caos */
-@theme {
-  --color-lime: #AEEA00;
-  --color-lime-light: #e6ff9e;
-  --color-turquoise: #26C6DA;
-  --color-turquoise-light: #b2ebf2;
-  --color-sunny: #FFEB3B;
-  --color-sunny-dark: #fbc02d;
-  --color-pink: #FF80AB;
-  --color-pink-dark: #f50057;
-  --color-coral: #FF7043;
-  --color-coral-dark: #e64a19;
-  --color-ink: #374151;
-  --color-ink-light: #6b7280;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }
 
-/* Base suave y moderna */
-html {
-  scroll-behavior: smooth;
-}
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 74rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
 
-body {
-  font-feature-settings: "ss01", "ss02";
-}
+  /* Pegatina: el mismo doble borde blanco y frambuesa del logo */
+  .sticker {
+    border: 10px solid #fff;
+    border-radius: 2rem;
+    box-shadow: 0 0 0 7px var(--color-raspberry);
+  }
 
-/* Sombras suaves reutilizables */
-.shadow-soft {
-  box-shadow: 0 4px 24px -4px rgb(0 0 0 / 0.08), 0 8px 16px -6px rgb(0 0 0 / 0.04);
-}
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.25rem;
+    padding: 0.7rem 1.4rem;
+    border-radius: 999px;
+    font-weight: 700;
+    text-align: center;
+    transition: background-color 150ms;
+  }
 
-.shadow-soft-lg {
-  box-shadow: 0 12px 40px -8px rgb(0 0 0 / 0.12), 0 4px 16px -4px rgb(0 0 0 / 0.06);
-}
+  .btn-pine {
+    background: var(--color-pine);
+    color: #fff;
+  }
+  .btn-pine:hover {
+    background: var(--color-pine-dark);
+  }
 
-/* Patrón sutil para fondos */
-.bg-dots {
-  background-image: radial-gradient(circle at 1px 1px, rgb(0 0 0 / 0.06) 1px, transparent 0);
-  background-size: 24px 24px;
-}
+  .btn-white {
+    background: #fff;
+    color: var(--color-mane);
+  }
+  .btn-white:hover {
+    background: var(--color-sky);
+  }
 
-.bg-dots-light {
-  background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.12) 1px, transparent 0);
-  background-size: 24px 24px;
-}
+  .btn-outline {
+    border: 2px solid currentColor;
+  }
+  .btn-outline:hover {
+    background: rgb(63 54 43 / 0.08);
+  }
 
-/* Separador ondulado suave */
-.wave-divider {
-  height: 48px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 48' fill='none'%3E%3Cpath d='M0 48h1440V24s-180-24-360-24-360 24-720 24-360-24-360-24v24z' fill='%23fff'/%3E%3C/svg%3E") no-repeat bottom;
-  background-size: 100% 48px;
+  .link {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .link:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 0.4rem;
+    padding: 0.6rem 0.9rem;
+    border: 2px solid #8c8174;
+    border-radius: 0.75rem;
+    background: #fff;
+    font-weight: 400;
+  }
+  .field:focus-visible {
+    border-color: var(--color-pine);
+    outline: 3px solid var(--color-pine);
+    outline-offset: 1px;
+  }
 }

@@ -1,0 +1,118 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Actions from '../Actions.astro';
+import Closing from '../Closing.astro';
+import { business } from '../../data/business';
+import { content, type Lang } from '../../data/i18n';
+import { photo } from '../../data/photos';
+import { route } from '../../data/routes';
+import { getWebSiteJsonLd } from '../../data/structuredData';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const { seo, home: h, actions } = content[lang];
+const hero = photo('grupo.jpeg');
+const birthday = photo('9-min.jpg');
+const others = [
+  { page: 'communion', photo: photo('b9.jpeg') },
+  { page: 'events', photo: photo('4-min.jpg') },
+  { page: 'rides', photo: photo('12-min.jpeg') },
+] as const;
+const farm = [photo('b6.jpeg'), photo('b8.jpeg')];
+const reviews = [
+  { name: 'Christian Piedrahita', lang: 'es', text: {
+    es: 'Experiencia increíble!! Para ir con la familia, Cristina y su familia son muy amables y buenos anfitriones, nuestra hija no se quiere ir cuando está allí. Muchas gracias pony express!!!',
+    en: 'Incredible experience!! Great to go with the family, Cristina and her family are very friendly and good hosts, our daughter never wants to leave when she is there. Thank you very much Pony Express!!!',
+  } },
+  { name: 'Justgoma K.', lang: 'en', text: {
+    es: "A really beautiful finca and you don't have to be a pony professional to see that the owners care for and love their animals really well! I will definitely go there again with my son.",
+    en: "A really beautiful finca and you don't have to be a pony professional to see that the owners care for and love their animals really well! I will definitely go there again with my son.",
+  } },
+];
+---
+<BaseLayout lang={lang} title={seo.home.title} description={seo.home.description} page="home" extraJsonLd={[getWebSiteJsonLd(lang)]}>
+  <section class="bg-sky overflow-hidden">
+    <div class="wrap py-10 md:py-16 grid gap-8 lg:gap-14 lg:grid-cols-[1fr_1.25fr] items-center">
+      <div class="order-2 lg:order-1">
+        <h1 class="text-4xl sm:text-5xl xl:text-6xl">{h.title}</h1>
+        <p class="mt-5 text-lg md:text-xl max-w-lg">{h.lead}</p>
+        <Actions lang={lang} class="mt-7" />
+      </div>
+      <Image src={hero.image} alt={hero.alt[lang]} widths={[480, 720, 960]} sizes="(min-width: 1024px) 40rem, 92vw" loading="eager" fetchpriority="high"
+        class="order-1 lg:order-2 sticker w-full aspect-[3/2] lg:aspect-[5/4] object-cover object-[60%_65%] lg:rotate-[1.5deg]" />
+    </div>
+  </section>
+
+  <section class="wrap py-16 md:py-24">
+    <h2 class="text-3xl md:text-5xl">{h.servicesTitle}</h2>
+    <div class="mt-10 grid gap-10 lg:gap-16 lg:grid-cols-[1.15fr_1fr]">
+      <a href={route(lang, 'birthday')} class="group block">
+        <Image src={birthday.image} alt={birthday.alt[lang]} widths={[480, 720]} sizes="(min-width: 1024px) 38rem, 92vw" class="w-full aspect-[4/3] object-cover rounded-3xl" />
+        <h3 class="mt-5 text-2xl md:text-3xl group-hover:underline decoration-raspberry underline-offset-4">{h.services.birthday[0]}</h3>
+        <p class="mt-2 text-lg max-w-lg">{h.services.birthday[1]}</p>
+      </a>
+      <ul class="flex flex-col justify-between gap-8">
+        {others.map(({ page, photo: p }) => (
+          <li>
+            <a href={route(lang, page)} class="group grid grid-cols-[7rem_1fr] sm:grid-cols-[10rem_1fr] gap-5 items-center">
+              <Image src={p.image} alt="" widths={[200, 360]} sizes="10rem" class="w-full aspect-square object-cover rounded-2xl" />
+              <div>
+                <h3 class="text-xl md:text-2xl group-hover:underline decoration-raspberry underline-offset-4">{h.services[page][0]}</h3>
+                <p class="mt-1.5">{h.services[page][1]}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-pine text-white">
+    <div class="wrap py-16 md:py-24 grid gap-10 lg:gap-16 lg:grid-cols-2 items-center">
+      <div>
+        <h2 class="text-3xl md:text-5xl">{h.farmTitle}</h2>
+        <p class="mt-5 text-lg max-w-lg">{h.farmText}</p>
+        <p class="mt-4 text-lg max-w-lg">{h.farmCare}</p>
+        <p class="mt-7 flex flex-wrap gap-x-8 gap-y-3">
+          <a href={route(lang, 'gallery')} class="link">{actions.allPhotos}</a>
+          <a href={business.mapsUrl} class="link">{actions.directions}</a>
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        {farm.map(({ image, alt }) => <Image src={image} alt={alt[lang]} widths={[320, 640]} sizes="(min-width: 1024px) 18rem, 46vw" class="w-full aspect-[3/4] object-cover object-[72%_50%] rounded-3xl even:mt-8 odd:mb-8" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap py-16 md:py-24">
+    <h2 class="text-3xl md:text-5xl">{h.stepsTitle}</h2>
+    <ol class="mt-10 grid gap-8 md:grid-cols-3 md:gap-12">
+      {h.steps.map(([title, text], i) => (
+        <li class="grid grid-cols-[3rem_1fr] md:block">
+          <span class="font-display font-extrabold text-5xl text-raspberry leading-none" aria-hidden="true">{i + 1}</span>
+          <div class="md:mt-3">
+            <h3 class="text-xl md:text-2xl">{title}</h3>
+            <p class="mt-2">{text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="bg-sky">
+    <div class="wrap py-16 md:py-24">
+      <h2 class="text-3xl md:text-5xl">{h.reviewsTitle}</h2>
+      <div class="mt-10 grid gap-10 md:grid-cols-2 md:gap-16">
+        {reviews.map((r) => (
+          <figure>
+            <blockquote class="text-xl leading-relaxed" lang={r.lang === 'en' ? 'en' : lang}><p>{r.lang === "es" && lang === "es" ? `«${r.text.es}»` : `“${r.text[lang]}”`}</p></blockquote>
+            <figcaption class="mt-4 font-bold">{r.name}{r.lang === 'es' && lang === 'en' && <span class="block font-normal">{h.translated}</span>}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="mt-10"><a href={business.mapsUrl} class="link">{h.reviewsLink}</a></p>
+    </div>
+  </section>
+  <Closing lang={lang} />
+</BaseLayout>

@@ -1,0 +1,16 @@
+---
+import Actions from './Actions.astro';
+import { content, type Lang } from '../data/i18n';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = content[lang].closing;
+---
+<section class="bg-raspberry text-white">
+  <div class="wrap py-16 md:py-20 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+    <div>
+      <h2 class="text-3xl md:text-5xl">{c.title}</h2>
+      <p class="mt-4 text-lg max-w-xl">{c.text}</p>
+    </div>
+    <Actions lang={lang} onDark class="lg:flex-col" />
+  </div>
+</section>
